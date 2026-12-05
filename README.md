@@ -81,6 +81,13 @@ docker compose up -d --build --scale worker=3
   - `100` concurrent API requests: **1,021.2 req/s** (`p50 = 68.79 ms`, `p95 = 81.16 ms`)
   - `24` concurrent 4-task DAG submissions (`96` tasks): **24/24 completed** in `907 ms` (**26.46 workflows/s**, **105.85 tasks/s**), distributed across `RAM-14088-bb7e6c` (45 tasks) and `RAM-20112-f2738b` (51 tasks).
 
+## Product Demo
+
+![NexusFlow Walkthrough](docs/demo/nexusflow-walkthrough.gif)
+
+- [Watch / Download Full-Resolution Walkthrough (1280×720 WebM)](https://github.com/ramanujaganesh26/NexusFlow/raw/main/docs/demo/nexusflow-walkthrough.webm)
+- [3–5 Minute Narrated Presenter Script](docs/DEMO_SCRIPT.md)
+
 ## Screenshots
 
 | Overview Dashboard | Visual DAG Designer (Live Execution) |
@@ -90,8 +97,6 @@ docker compose up -d --build --scale worker=3
 | Execution History & Logs | Distributed Workers Fleet |
 |---|---|
 | ![Execution History](docs/screenshots/05-execution-history.png) | ![Workers Fleet](docs/screenshots/06-workers-fleet.png) |
-
-A live product walkthrough script is provided in [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), along with an automated browser walkthrough recording at [nexusflow-walkthrough.webm](docs/demo/nexusflow-walkthrough.webm).
 
 ## Documentation Index
 
