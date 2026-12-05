@@ -51,6 +51,3 @@ Thumbs.db
 .claude/
 .windsurf/
 skills-lock.json
-
-# Large binary walkthrough recordings (kept out of Git history)
-docs/demo/*.webm

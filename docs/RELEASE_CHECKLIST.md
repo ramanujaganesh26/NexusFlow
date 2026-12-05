@@ -21,7 +21,7 @@
 
 ## 3. `.gitignore` & Clean Checkout Reproducibility
 
-- Root `.gitignore` excludes: `.env`, `.env.*` (preserving `*.env.example`), `node_modules/`, `dist/`, `api/src/generated/`, `*.bak`, `*.tmp`, `*.log`, `coverage/`, `playwright-report/`, `test-results/`, `.terraform/`, `*.tfstate*`, `*.tfvars` (preserving `*.tfvars.example`), `*.sql` (preserving `api/prisma/migrations/**/*.sql`), `*.dump`, `*.pem`, `*.key`, IDE configs, `.agents/`, `.claude/`, `.windsurf/`, `skills-lock.json`, and `docs/demo/*.webm`.
+- Root `.gitignore` excludes: `.env`, `.env.*` (preserving `*.env.example`), `node_modules/`, `dist/`, `api/src/generated/`, `*.bak`, `*.tmp`, `*.log`, `coverage/`, `playwright-report/`, `test-results/`, `.terraform/`, `*.tfstate*`, `*.tfvars` (preserving `*.tfvars.example`), `*.sql` (preserving `api/prisma/migrations/**/*.sql`), `*.dump`, `*.pem`, `*.key`, IDE configs, `.agents/`, `.claude/`, `.windsurf/`, and `skills-lock.json`.
 - `api/package.json` includes a guarded `postinstall` script and `build` script (`npx prisma generate --config prisma7.config.ts && tsc`) so Prisma Client is generated automatically on clean clones.
 - **Clean Checkout Verification**: Copied all publishable files into an isolated directory with `.env.example` templates and verified `npm ci`, Prisma validation/generation, TypeScript compilation, Vite build, and ESLint all succeeded with exit code `0`.
 

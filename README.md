@@ -91,7 +91,7 @@ docker compose up -d --build --scale worker=3
 |---|---|
 | ![Execution History](docs/screenshots/05-execution-history.png) | ![Workers Fleet](docs/screenshots/06-workers-fleet.png) |
 
-A live product walkthrough script is provided in [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), along with an automated browser walkthrough recording at `docs/demo/nexusflow-walkthrough.webm`.
+A live product walkthrough script is provided in [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), along with an automated browser walkthrough recording at [nexusflow-walkthrough.webm](docs/demo/nexusflow-walkthrough.webm).
 
 ## Documentation Index
 
