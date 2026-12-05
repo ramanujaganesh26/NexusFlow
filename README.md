@@ -86,7 +86,6 @@ docker compose up -d --build --scale worker=3
 ![NexusFlow Walkthrough](docs/demo/nexusflow-walkthrough.gif)
 
 - [Watch / Download Full-Resolution Walkthrough (1280×720 WebM)](https://github.com/ramanujaganesh26/NexusFlow/raw/main/docs/demo/nexusflow-walkthrough.webm)
-- [3–5 Minute Narrated Presenter Script](docs/DEMO_SCRIPT.md)
 
 ## Screenshots
 
