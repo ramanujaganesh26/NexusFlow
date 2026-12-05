@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "2.0",
+  "name": "Distributed Processing Demonstration",
+  "description": "Fan-Out Trigger -> 4 Independent Parallel Worker Tasks -> Fan-In Merge -> Complete",
+  "graph": {
+    "nodes": [
+      { "id": "fanout-trigger", "type": "nexusNode", "position": { "x": 60, "y": 210 }, "data": { "label": "Dispatch Fan-Out", "nodeType": "manual_trigger", "config": { "payload": { "dataset": "telemetry-q4" } } } },
+      { "id": "shard-a", "type": "nexusNode", "position": { "x": 340, "y": 40 }, "data": { "label": "Worker Shard A", "nodeType": "delay_timer", "config": { "delayMs": 400 } } },
+      { "id": "shard-b", "type": "nexusNode", "position": { "x": 340, "y": 150 }, "data": { "label": "Worker Shard B", "nodeType": "delay_timer", "config": { "delayMs": 600 } } },
+      { "id": "shard-c", "type": "nexusNode", "position": { "x": 340, "y": 260 }, "data": { "label": "Worker Shard C", "nodeType": "delay_timer", "config": { "delayMs": 500 } } },
+      { "id": "shard-d", "type": "nexusNode", "position": { "x": 340, "y": 370 }, "data": { "label": "Worker Shard D", "nodeType": "delay_timer", "config": { "delayMs": 450 } } },
+      { "id": "fanin-merge", "type": "nexusNode", "position": { "x": 640, "y": 210 }, "data": { "label": "Fan-In Merge Results", "nodeType": "merge_data", "config": { "strategy": "shallow_merge" } } },
+      { "id": "fanin-complete", "type": "nexusNode", "position": { "x": 900, "y": 210 }, "data": { "label": "Distributed Job Complete", "nodeType": "workflow_completion", "config": { "summaryMessage": "All 4 distributed shards merged" } } }
+    ],
+    "edges": [
+      { "id": "e1", "source": "fanout-trigger", "target": "shard-a" },
+      { "id": "e2", "source": "fanout-trigger", "target": "shard-b" },
+      { "id": "e3", "source": "fanout-trigger", "target": "shard-c" },
+      { "id": "e4", "source": "fanout-trigger", "target": "shard-d" },
+      { "id": "e5", "source": "shard-a", "target": "fanin-merge" },
+      { "id": "e6", "source": "shard-b", "target": "fanin-merge" },
+      { "id": "e7", "source": "shard-c", "target": "fanin-merge" },
+      { "id": "e8", "source": "shard-d", "target": "fanin-merge" },
+      { "id": "e9", "source": "fanin-merge", "target": "fanin-complete" }
+    ]
+  }
+}

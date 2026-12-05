@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "2.0",
+  "name": "Conditional Order Processing",
+  "description": "Manual Trigger -> Validate Order -> Conditional Branch -> Approved/Rejected Path -> Merge -> Complete",
+  "graph": {
+    "nodes": [
+      { "id": "order-trigger", "type": "nexusNode", "position": { "x": 40, "y": 180 }, "data": { "label": "Order Trigger", "nodeType": "manual_trigger", "config": { "payload": { "orderId": "ORD-9042", "amount": 249.5, "approved": true } } } },
+      { "id": "validate-order", "type": "nexusNode", "position": { "x": 260, "y": 180 }, "data": { "label": "Validate Order", "nodeType": "input_validation", "config": { "source": "{{nodes.order-trigger.output.payload}}", "requiredFields": ["orderId", "amount"] } } },
+      { "id": "check-approval", "type": "nexusNode", "position": { "x": 490, "y": 180 }, "data": { "label": "Check Order Approved", "nodeType": "conditional_branch", "config": { "left": "{{nodes.order-trigger.output.payload.approved}}", "operator": "equals", "right": true } } },
+      { "id": "approved-path", "type": "nexusNode", "position": { "x": 740, "y": 80 }, "data": { "label": "Fulfill Approved Order", "nodeType": "logging", "config": { "level": "info", "message": "Order {{nodes.order-trigger.output.payload.orderId}} approved for fulfillment" } } },
+      { "id": "rejected-path", "type": "nexusNode", "position": { "x": 740, "y": 280 }, "data": { "label": "Flag Rejected Order", "nodeType": "logging", "config": { "level": "warn", "message": "Order {{nodes.order-trigger.output.payload.orderId}} rejected" } } },
+      { "id": "merge-paths", "type": "nexusNode", "position": { "x": 980, "y": 180 }, "data": { "label": "Merge Order Outcome", "nodeType": "merge_data", "config": { "strategy": "shallow_merge" } } },
+      { "id": "complete-order", "type": "nexusNode", "position": { "x": 1200, "y": 180 }, "data": { "label": "Order Complete", "nodeType": "workflow_completion", "config": { "summaryMessage": "Conditional order processing completed" } } }
+    ],
+    "edges": [
+      { "id": "e1", "source": "order-trigger", "target": "validate-order" },
+      { "id": "e2", "source": "validate-order", "target": "check-approval" },
+      { "id": "e3", "source": "check-approval", "target": "approved-path", "sourceHandle": "true", "condition": "true", "label": "true" },
+      { "id": "e4", "source": "check-approval", "target": "rejected-path", "sourceHandle": "false", "condition": "false", "label": "false" },
+      { "id": "e5", "source": "approved-path", "target": "merge-paths" },
+      { "id": "e6", "source": "rejected-path", "target": "merge-paths" },
+      { "id": "e7", "source": "merge-paths", "target": "complete-order" }
+    ]
+  }
+}

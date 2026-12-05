@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "2.0",
+  "name": "Employee Onboarding Automation",
+  "description": "Manual Trigger -> Validate Employee Data -> Parallel Provisioning -> Complete",
+  "graph": {
+    "nodes": [
+      {
+        "id": "trigger-1",
+        "type": "nexusNode",
+        "position": { "x": 60, "y": 180 },
+        "data": {
+          "label": "Manual Trigger",
+          "nodeType": "manual_trigger",
+          "config": {
+            "payload": {
+              "employeeName": "Alex Rivera",
+              "email": "alex.rivera@nexusflow.local",
+              "department": "Platform Engineering"
+            }
+          }
+        }
+      },
+      {
+        "id": "validate-1",
+        "type": "nexusNode",
+        "position": { "x": 300, "y": 180 },
+        "data": {
+          "label": "Validate Employee Data",
+          "nodeType": "input_validation",
+          "config": {
+            "source": "{{nodes.trigger-1.output.payload}}",
+            "requiredFields": ["employeeName", "email", "department"]
+          }
+        }
+      },
+      {
+        "id": "db-record-1",
+        "type": "nexusNode",
+        "position": { "x": 560, "y": 80 },
+        "data": {
+          "label": "Create Employee Record",
+          "nodeType": "postgres_query",
+          "config": { "operation": "record_workflow_metric" }
+        }
+      },
+      {
+        "id": "email-1",
+        "type": "nexusNode",
+        "position": { "x": 560, "y": 280 },
+        "data": {
+          "label": "Send Test Welcome Email",
+          "nodeType": "email_notification",
+          "config": {
+            "to": "{{nodes.trigger-1.output.payload.email}}",
+            "subject": "Welcome to NexusFlow!",
+            "body": "Hi {{nodes.trigger-1.output.payload.employeeName}}, welcome to {{nodes.trigger-1.output.payload.department}}!"
+          }
+        }
+      },
+      {
+        "id": "complete-1",
+        "type": "nexusNode",
+        "position": { "x": 840, "y": 180 },
+        "data": {
+          "label": "Onboarding Complete",
+          "nodeType": "workflow_completion",
+          "config": { "summaryMessage": "Employee onboarding workflow finished" }
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "trigger-1", "target": "validate-1" },
+      { "id": "e2", "source": "validate-1", "target": "db-record-1" },
+      { "id": "e3", "source": "validate-1", "target": "email-1" },
+      { "id": "e4", "source": "db-record-1", "target": "complete-1" },
+      { "id": "e5", "source": "email-1", "target": "complete-1" }
+    ]
+  }
+}

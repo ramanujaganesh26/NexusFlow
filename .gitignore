@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Build & Generated Artifacts
+dist/
+dist-ssr/
+build/
+api/src/generated/
+
+# Logs, Backups & Temporary Files
+*.log
+logs/
+*.bak
+*.tmp
+*.swp
+*~
+
+# Test Reports & Coverage
+coverage/
+playwright-report/
+test-results/
+web/playwright-report/
+web/test-results/
+
+# Terraform State & Private Variables
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Database Dumps & Private Keys
+*.sql
+!api/prisma/migrations/**/*.sql
+*.dump
+*.pem
+*.key
+
+# Local IDE, OS & AI Tooling State
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+# Large binary walkthrough recordings (kept out of Git history)
+docs/demo/*.webm

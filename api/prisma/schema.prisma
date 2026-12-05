@@ -1,0 +1,324 @@
+generator client {
+    provider = "prisma-client"
+    output = "../src/generated/prisma"
+    importFileExtension = "js"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+enum WorkflowStatus {
+    active
+    inactive
+}
+
+enum Role {
+    MEMBER
+    ADMIN
+}
+
+enum ExecutionStatus {
+    queued
+    running
+    completed
+    failed
+    cancelled
+}
+
+enum TaskStatus {
+    pending
+    queued
+    running
+    retrying
+    completed
+    failed
+    skipped
+    cancelled
+}
+
+enum OutboxStatus {
+    pending
+    published
+    failed
+}
+
+enum ErrorCategory {
+    TRANSIENT
+    PERMANENT
+    TIMEOUT
+    CANCELLED
+    SYSTEM
+}
+
+enum WorkerStatus {
+    online
+    draining
+    offline
+}
+
+model User {
+    id Int @id @default(autoincrement())
+    email String @unique
+    name String?
+    passwordHash String?
+    googleId String? @unique
+    role Role @default(MEMBER)
+    notificationPrefs Json?
+    executionDefaults Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @default(now()) @updatedAt
+    workflows Workflow[]
+    sessions Session[]
+    auditLogs AuditLog[]
+}
+
+model Session {
+    id Int @id @default(autoincrement())
+    tokenHash String @unique
+    userId Int
+    userAgent String?
+    ipAddress String?
+    expiresAt DateTime
+    lastUsedAt DateTime @default(now())
+    createdAt DateTime @default(now())
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([expiresAt])
+}
+
+model Workflow {
+    id Int @id @default(autoincrement())
+    name String
+    description String?
+    status WorkflowStatus @default(inactive)
+    currentVersion Int @default(1)
+    isTemplate Boolean @default(false)
+    settings Json?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    graph Json?
+
+    ownerId Int?
+    owner User? @relation(fields: [ownerId], references: [id])
+
+    executions WorkflowExecution[]
+    versions WorkflowVersion[]
+    schedules WorkflowSchedule[]
+
+    @@index([status])
+    @@index([ownerId])
+}
+
+model WorkflowVersion {
+    id Int @id @default(autoincrement())
+    workflowId Int
+    version Int
+    graph Json
+    changelog String?
+    createdById Int?
+    createdAt DateTime @default(now())
+
+    workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+    @@unique([workflowId, version])
+    @@index([workflowId, createdAt])
+}
+
+model WorkflowExecution {
+    attempt Int @default(0)
+    id String @id @default(uuid())
+    workflowId Int
+    workflowVersion Int @default(1)
+    status ExecutionStatus @default(running)
+    simulated Boolean @default(true)
+    executionMode String @default("simulation")
+    triggerType String @default("manual")
+    triggerPayload Json?
+    correlationId String?
+    maxAttempts Int @default(3)
+    workerId String?
+    cancelRequested Boolean @default(false)
+    cancelledAt DateTime?
+    timeoutMs Int?
+    deadLettered Boolean @default(false)
+    errorCategory ErrorCategory?
+    graphSnapshot Json
+    totalTasks Int
+    queuedAt DateTime @default(now())
+    startedAt DateTime @default(now())
+    completedAt DateTime?
+    duration Int?
+    error String?
+
+    workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    tasks TaskExecution[]
+    attempts ExecutionAttempt[]
+    taskAttempts TaskAttempt[]
+    events ExecutionEvent[]
+
+    @@index([workflowId, startedAt])
+    @@index([status])
+    @@index([deadLettered])
+}
+
+model TaskExecution {
+    executionId String
+    nodeId String
+    name String
+    nodeType String @default("legacy")
+    stage Int
+    sequence Int
+    status TaskStatus @default(pending)
+    attempt Int @default(0)
+    maxAttempts Int @default(3)
+    workerId String?
+    inputData Json?
+    outputData Json?
+    checkpointData Json?
+    errorCategory ErrorCategory?
+    timeoutMs Int?
+    retryDelayMs Int?
+    queuedAt DateTime?
+    startedAt DateTime?
+    completedAt DateTime?
+    duration Int?
+    error String?
+
+    execution WorkflowExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+    @@id([executionId, nodeId])
+    @@index([executionId, status])
+}
+
+model ExecutionAttempt {
+    id Int @id @default(autoincrement())
+    executionId String
+    attemptNumber Int
+    workerId String
+    status ExecutionStatus
+    startedAt DateTime @default(now())
+    completedAt DateTime?
+    duration Int?
+    error String?
+    errorCategory ErrorCategory?
+
+    execution WorkflowExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+    @@unique([executionId, attemptNumber])
+    @@index([executionId])
+}
+
+model TaskAttempt {
+    id Int @id @default(autoincrement())
+    executionId String
+    nodeId String
+    attemptNumber Int
+    workerId String
+    status TaskStatus
+    startedAt DateTime @default(now())
+    completedAt DateTime?
+    duration Int?
+    error String?
+    errorCategory ErrorCategory?
+    outputData Json?
+
+    execution WorkflowExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+    @@unique([executionId, nodeId, attemptNumber])
+    @@index([executionId, nodeId])
+}
+
+model ExecutionEvent {
+    id Int @id @default(autoincrement())
+    executionId String
+    nodeId String?
+    eventType String
+    level String @default("info")
+    message String
+    payload Json?
+    workerId String?
+    createdAt DateTime @default(now())
+
+    execution WorkflowExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+    @@index([executionId, id])
+    @@index([createdAt])
+}
+
+model WorkerHeartbeat {
+    workerId String @id
+    hostname String
+    pid Int
+    status WorkerStatus @default(online)
+    concurrency Int @default(2)
+    activeJobs Int @default(0)
+    completedJobs Int @default(0)
+    failedJobs Int @default(0)
+    startedAt DateTime @default(now())
+    lastHeartbeatAt DateTime @default(now())
+    metadata Json?
+
+    @@index([status, lastHeartbeatAt])
+}
+
+model WorkflowSchedule {
+    id Int @id @default(autoincrement())
+    workflowId Int
+    cronExpression String
+    timezone String @default("UTC")
+    enabled Boolean @default(true)
+    lastRunAt DateTime?
+    nextRunAt DateTime?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+    @@index([enabled, nextRunAt])
+}
+
+model AuditLog {
+    id Int @id @default(autoincrement())
+    userId Int?
+    action String
+    resourceType String
+    resourceId String?
+    details Json?
+    ipAddress String?
+    correlationId String?
+    createdAt DateTime @default(now())
+
+    user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+    @@index([userId, createdAt])
+    @@index([resourceType, resourceId])
+}
+
+model WorkflowTemplate {
+    id Int @id @default(autoincrement())
+    slug String @unique
+    name String
+    description String
+    category String
+    graph Json
+    createdAt DateTime @default(now())
+}
+
+model OutboxEvent {
+    id String @id @default(uuid())
+    aggregateType String
+    aggregateId String
+    eventType String
+    payload Json
+    status OutboxStatus @default(pending)
+    attempts Int @default(0)
+    lastError String?
+    createdAt DateTime @default(now())
+    publishedAt DateTime?
+    nextAttemptAt DateTime @default(now())
+
+    @@index([status, nextAttemptAt])
+}

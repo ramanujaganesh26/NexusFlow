@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "2.0",
+  "name": "Failure Recovery Demonstration",
+  "description": "Start -> Checkpoint Preparation -> Transient Failure (Auto-Retry + Backoff) -> Checkpoint Recovery -> Complete",
+  "graph": {
+    "nodes": [
+      {
+        "id": "start-1",
+        "type": "nexusNode",
+        "position": { "x": 60, "y": 160 },
+        "data": {
+          "label": "Start Recovery Demo",
+          "nodeType": "manual_trigger",
+          "config": { "payload": { "batchId": "BATCH-2026" } }
+        }
+      },
+      {
+        "id": "stable-1",
+        "type": "nexusNode",
+        "position": { "x": 300, "y": 160 },
+        "data": {
+          "label": "Checkpoint Preparation",
+          "nodeType": "variable_assignment",
+          "config": { "variables": { "checkpointReady": true } }
+        }
+      },
+      {
+        "id": "flaky-1",
+        "type": "nexusNode",
+        "position": { "x": 560, "y": 160 },
+        "data": {
+          "label": "Transient Failure Step",
+          "nodeType": "delay_timer",
+          "retryPolicy": { "maxAttempts": 3, "backoffType": "exponential", "delayMs": 800 },
+          "config": { "delayMs": 250, "simulateTransientFailureTimes": 1 }
+        }
+      },
+      {
+        "id": "recover-1",
+        "type": "nexusNode",
+        "position": { "x": 820, "y": 160 },
+        "data": {
+          "label": "Verify Recovered State",
+          "nodeType": "logging",
+          "config": {
+            "level": "info",
+            "message": "Recovered cleanly after transient error; checkpointReady={{vars.checkpointReady}}"
+          }
+        }
+      },
+      {
+        "id": "end-1",
+        "type": "nexusNode",
+        "position": { "x": 1060, "y": 160 },
+        "data": {
+          "label": "Recovery Complete",
+          "nodeType": "workflow_completion",
+          "config": { "summaryMessage": "Fault-tolerance recovery succeeded" }
+        }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "start-1", "target": "stable-1" },
+      { "id": "e2", "source": "stable-1", "target": "flaky-1" },
+      { "id": "e3", "source": "flaky-1", "target": "recover-1" },
+      { "id": "e4", "source": "recover-1", "target": "end-1" }
+    ]
+  }
+}

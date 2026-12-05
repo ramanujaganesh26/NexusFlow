@@ -1,0 +1,5 @@
+aws_region           = "us-east-1"
+environment          = "staging"
+db_instance_class    = "db.t4g.micro"
+redis_node_type      = "cache.t4g.micro"
+worker_desired_count = 2

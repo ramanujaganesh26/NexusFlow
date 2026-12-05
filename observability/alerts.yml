@@ -1,0 +1,28 @@
+groups:
+  - name: nexusflow-alerts
+    rules:
+      - alert: NexusFlowHighHttpErrorRate
+        expr: |
+          sum(rate(nexusflow_http_requests_total{status_code=~"5.."}[5m]))
+          / clamp_min(sum(rate(nexusflow_http_requests_total[5m])), 1) > 0.05
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "NexusFlow API 5xx error rate exceeded 5%"
+
+      - alert: NexusFlowNoOnlineWorkers
+        expr: sum(nexusflow_active_workers{status="online"}) == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Zero online NexusFlow workers available"
+
+      - alert: NexusFlowHighOutboxBacklog
+        expr: nexusflow_outbox_pending > 50
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Transactional outbox backlog exceeds 50 pending events"

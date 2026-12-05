@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "2.0",
+  "name": "API Data Processing Pipeline",
+  "description": "Scheduled Trigger -> HTTP Request -> Parse JSON -> Transform Data -> Store Results -> Complete",
+  "graph": {
+    "nodes": [
+      { "id": "sched-1", "type": "nexusNode", "position": { "x": 40, "y": 160 }, "data": { "label": "Scheduled Trigger", "nodeType": "scheduled_trigger", "config": { "cron": "0 * * * *", "timezone": "UTC" } } },
+      { "id": "http-1", "type": "nexusNode", "position": { "x": 260, "y": 160 }, "data": { "label": "Fetch External API", "nodeType": "http_request", "config": { "method": "GET", "url": "https://httpbin.org/json" } } },
+      { "id": "parse-1", "type": "nexusNode", "position": { "x": 480, "y": 160 }, "data": { "label": "Parse JSON Payload", "nodeType": "json_parser", "config": { "input": "{{nodes.http-1.output.body}}" } } },
+      { "id": "transform-1", "type": "nexusNode", "position": { "x": 700, "y": 160 }, "data": { "label": "Transform Data", "nodeType": "data_transform", "config": { "source": "{{nodes.parse-1.output.parsed}}", "operation": "template", "template": { "processedAt": "{{trigger.timestamp}}", "statusCode": "{{nodes.http-1.output.statusCode}}" } } } },
+      { "id": "store-1", "type": "nexusNode", "position": { "x": 920, "y": 160 }, "data": { "label": "Store Results", "nodeType": "postgres_query", "config": { "operation": "record_workflow_metric" } } },
+      { "id": "done-1", "type": "nexusNode", "position": { "x": 1140, "y": 160 }, "data": { "label": "Pipeline Complete", "nodeType": "workflow_completion", "config": { "summaryMessage": "API data pipeline completed" } } }
+    ],
+    "edges": [
+      { "id": "e1", "source": "sched-1", "target": "http-1" },
+      { "id": "e2", "source": "http-1", "target": "parse-1" },
+      { "id": "e3", "source": "parse-1", "target": "transform-1" },
+      { "id": "e4", "source": "transform-1", "target": "store-1" },
+      { "id": "e5", "source": "store-1", "target": "done-1" }
+    ]
+  }
+}
