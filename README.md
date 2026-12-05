@@ -1,5 +1,8 @@
 # NexusFlow — Distributed Workflow Orchestration Platform
 
+[![NexusFlow CI/CD](https://github.com/ramanujaganesh26/NexusFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/ramanujaganesh26/NexusFlow/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
+
 **NexusFlow** is a full-stack distributed DAG workflow orchestration platform inspired by Temporal, Apache Airflow, and n8n. It combines a visual React Flow DAG designer, a PostgreSQL-backed transactional outbox, a two-tier Redis/BullMQ distributed worker cluster, checkpointed crash recovery, real-time Server-Sent Events (SSE) telemetry, and production deployment tooling.
 
 ## Key Features
